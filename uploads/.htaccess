@@ -1,0 +1,10 @@
+# Folder upload foto produk: skrip tidak boleh dieksekusi/diakses, daftar file tidak ditampilkan.
+Options -Indexes -ExecCGI
+<FilesMatch "\.(php|phtml|phar|php[0-9]|pht|cgi|pl|py|sh)$">
+  Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+  <FilesMatch "\.(jpe?g|png|webp)$">
+    Header set X-Content-Type-Options "nosniff"
+  </FilesMatch>
+</IfModule>

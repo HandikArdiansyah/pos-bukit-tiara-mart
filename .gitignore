@@ -1,0 +1,19 @@
+# Rahasia
+.env
+.env.*
+!.env.example
+
+# Data runtime
+/storage/logs/*
+!/storage/logs/.gitkeep
+/storage/struk/*.pdf
+/storage/laporan/*.pdf
+/storage/mock_gateway.json
+/uploads/produk/*
+!/uploads/produk/.gitkeep
+
+# Lain-lain
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

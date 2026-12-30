@@ -1,0 +1,7 @@
+# Blokir file rahasia/internal yang berada di root proyek.
+<FilesMatch "^(\.env.*|\.git.*|composer\.(json|lock)|.*\.(sql|md|log|sh|bak))$">
+  Require all denied
+</FilesMatch>
+<IfModule mod_autoindex.c>
+  Options -Indexes
+</IfModule>
