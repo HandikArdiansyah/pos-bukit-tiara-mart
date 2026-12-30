@@ -2,6 +2,10 @@
 <FilesMatch "^(\.env.*|\.git.*|composer\.(json|lock)|.*\.(sql|md|log|sh|bak))$">
   Require all denied
 </FilesMatch>
+# Blokir seluruh isi folder .git (FilesMatch di atas hanya mencocokkan nama file, bukan folder).
+<IfModule mod_alias.c>
+  RedirectMatch 404 /\.git(/|$)
+</IfModule>
 <IfModule mod_autoindex.c>
   Options -Indexes
 </IfModule>
