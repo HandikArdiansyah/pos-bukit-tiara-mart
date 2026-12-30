@@ -37,6 +37,14 @@ check('user baru dibuat oleh kepala toko dan bisa langsung login', (int) one("SE
 check('password tersimpan sebagai hash (bukan teks asli)', !str_contains((string) one("SELECT password_hash FROM users WHERE username = 'baru1'"), 'Kopi') && password_verify('Kopi!Hitam77', (string) one("SELECT password_hash FROM users WHERE username = 'baru1'")));
 check('audit mencatat user_create tanpa password', (int) one("SELECT COUNT(*) FROM audit_logs WHERE action = 'user_create' AND detail NOT LIKE '%Kopi%'") === 1);
 
+$fails = function (callable $fn): bool { try { $fn(); return false; } catch (\InvalidArgumentException) { return true; } };
+check('kepala toko tidak bisa menghapus akun sendiri', $fails(fn () => $svc->deactivate(1, 1)) && (int) one('SELECT is_active FROM users WHERE id = 1') === 1);
+check('kepala toko tidak bisa mengubah peran sendiri', $fails(fn () => $svc->save(['username' => 'budi_kepala', 'password' => '', 'role' => 'kasir'], 1, 1)) && one('SELECT role FROM users WHERE id = 1') === 'kepala_toko');
+check('pelaku yang bukan kepala toko aktif ditolak', $fails(fn () => $svc->deactivate(1, 2)));
+$uid = (int) one("SELECT id FROM users WHERE username = 'baru1'");
+$svc->deactivate($uid, 1);
+check('kepala toko bisa menghapus user lain', (int) one('SELECT is_active FROM users WHERE id = ?', [$uid]) === 0);
+
 echo "\n== Pembatasan login (brute force) ==\n";
 $ip = '10.0.0.7';
 for ($i = 0; $i < 4; $i++) { LoginGuard::record('korban', $ip, false); }

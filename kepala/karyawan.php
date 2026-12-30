@@ -7,7 +7,7 @@ use App\Model\User;
 use App\Repository\UserRepository;
 use App\Service\UserService;
 
-Auth::require('kepala_toko');
+$me = Auth::require('kepala_toko');
 $repo = new UserRepository();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -15,16 +15,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
         switch ($_POST['action'] ?? '') {
             case 'add_user':
-                (new UserService())->save($_POST);
+                (new UserService())->save($_POST, null, (int) $me['id']);
                 flash_set('User berhasil ditambahkan.');
                 break;
             case 'edit_user':
-                (new UserService())->save($_POST, (int) ($_POST['id'] ?? 0));
+                (new UserService())->save($_POST, (int) ($_POST['id'] ?? 0), (int) $me['id']);
                 flash_set('User berhasil diperbarui.');
                 break;
             case 'delete_user':
-                $repo->deactivate((int) ($_POST['id'] ?? 0));
-                \App\Core\Audit::log('user_deactivate', 'user', (int) ($_POST['id'] ?? 0));
+                (new UserService())->deactivate((int) ($_POST['id'] ?? 0), (int) $me['id']);
                 flash_set('User dihapus.');
                 break;
         }
@@ -72,12 +71,14 @@ if ($weak): ?>
         <td>
           <div class="row-actions">
             <button type="button" data-open="modal-edit-user" data-values="<?= e(json_encode(['id' => $u->id, 'username' => $u->username, 'role' => $u->role, 'password' => ''])) ?>">Edit</button>
+            <?php if ((int) $u->id !== (int) $me['id']): ?>
             <form method="post">
               <?= csrf_field() ?>
               <input type="hidden" name="action" value="delete_user">
               <input type="hidden" name="id" value="<?= (int) $u->id ?>">
               <button type="submit" data-confirm="Yakin ingin hapus user?" class="btn-danger">Hapus</button>
             </form>
+            <?php endif; ?>
           </div>
         </td>
       </tr>

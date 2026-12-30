@@ -9,6 +9,8 @@
 /storage/struk/*.pdf
 /storage/laporan/*.pdf
 /storage/mock_gateway.json
+# Backup database memuat hash password & data transaksi
+/storage/backups/
 /uploads/produk/*
 !/uploads/produk/.gitkeep
 

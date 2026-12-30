@@ -41,7 +41,7 @@ s,b,_=req(f'/kasir/qris_status.php?id={aid}'); chk('polling: pending', json.load
 s,b,_=req('/kasir/kasir.php'); chk('kasir.php menampilkan banner QRIS menunggu', b'masih menunggu' in b)
 # pelanggan "membayar": ubah status di gateway tiruan, lalu Midtrans (tiruan) mengirim webhook bertanda tangan
 env=dict(os.environ)
-subprocess.run(['php','-r',f"require 'tests/bootstrap_test.php'; (new App\\Payment\\MockGateway(getenv('MOCK_GATEWAY_FILE')))->setStatus('{order}','settlement');"],check=True,env=env,cwd='/home/claude/pos')
+subprocess.run(['php','-r',f"require 'tests/bootstrap_test.php'; (new App\\Payment\\MockGateway(getenv('MOCK_GATEWAY_FILE')))->setStatus('{order}','settlement');"],check=True,env=env,cwd=os.getcwd())
 key=env['MIDTRANS_SERVER_KEY']; amt='8000.00'
 sig=hashlib.sha512((order+'200'+amt+key).encode()).hexdigest()
 payload=json.dumps({'order_id':order,'status_code':'200','gross_amount':amt,'transaction_status':'settlement','payment_type':'qris','signature_key':sig,'currency':'IDR','fraud_status':'accept'})
@@ -62,6 +62,8 @@ s,b,_=req('/kasir/shift.php'); chk('halaman shift tampil', s==200)
 s,b,_=req('/kasir/kasir.php'); t=csrf(b)
 req('/kasir/pembayaran.php',{'_csrf':t,'cart':json.dumps([{'product_id':4,'flash':0,'price':0,'qty':1}])})
 s,b,_=req('/kasir/pembayaran.php'); t=csrf(b)
+# skenario kedua: reset hitungan agar tidak terkena batas 3 pembuatan QRIS per menit
+subprocess.run(['mariadb','--socket=/tmp/mysql.sock','-uroot',os.environ['DB_NAME'],'-e',"DELETE FROM rate_limits"],check=True)
 s,b,_=req('/kasir/qris_create.php',data='{}',headers={'Content-Type':'application/json','X-CSRF-Token':t}); d=json.loads(b); order=d['order_id']
 subprocess.run(['php','-r',f"require 'tests/bootstrap_test.php'; (new App\\Payment\\MockGateway(getenv('MOCK_GATEWAY_FILE')))->setStatus('{order}','settlement');"],check=True,env=env,cwd=os.getcwd())
 amt='%.2f'%d['amount']; sig=hashlib.sha512((order+'200'+amt+key).encode()).hexdigest()
